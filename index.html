@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>عيادة الأسنان - السكرتيرة</title>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+  import { getDatabase, ref, onValue, set, update, onDisconnect } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAOSyB_8vEca5qdFNYYpkZqfb0X0ftaGaY",
+    authDomain: "slm-bz.firebaseapp.com",
+    databaseURL: "https://slm-bz-default-rtdb.firebaseio.com",
+    projectId: "slm-bz",
+    storageBucket: "slm-bz.firebasestorage.app",
+    messagingSenderId: "13675800857",
+    appId: "1:13675800857:web:109b646eea17ea5e3efd88",
+    measurementId: "G-RJ35VBGPH1"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  window.firebaseDB = db;
+  window.firebaseDBMods = { ref, onValue, set, update, onDisconnect };
+  console.log("✅ Firebase initialized (Secretary)");
+</script>
+<style>
+:root{--p:#2196F3;--s:#4CAF50;--w:#FF9800;--d:#f44336;--light:#f5f5f7;--card:#fff;--txt:#333;--sh:0 4px 20px rgba(0,0,0,.08);--r:14px}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+body{background:var(--light);color:var(--txt);min-height:100vh;padding-bottom:90px}
+.header{background:linear-gradient(135deg,var(--p),#1976D2);color:#fff;padding:16px;text-align:center;position:sticky;top:0;z-index:100;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.header h1{font-size:1.2rem}.header .sub{font-size:.8rem;opacity:.9;margin-top:4px}
+.screen{padding:16px;max-width:900px;margin:0 auto;display:none}
+.screen.on{display:block}
+.btn{padding:10px 16px;border:none;border-radius:12px;font-size:.9rem;font-weight:bold;cursor:pointer;transition:.2s;margin:3px;background:#eee;color:#333}
+.btn:hover{transform:scale(1.03)}
+.btn-p{background:var(--p);color:#fff}.btn-s{background:var(--s);color:#fff}.btn-d{background:var(--d);color:#fff}.btn-w{background:var(--w);color:#fff}
+.btn-block{width:100%;display:block;margin:6px 0}
+.btn-sm{padding:6px 10px;font-size:.75rem}
+.card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:var(--sh)}
+.card h3{margin-bottom:12px;font-size:1.05rem;color:#444}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:600px){.grid4{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:1fr 1fr}}
+.stat{text-align:center;padding:14px;border-radius:var(--r);background:var(--card);box-shadow:var(--sh)}
+.stat-v{font-size:1.5rem;font-weight:bold;color:var(--p)}
+.stat-l{font-size:.75rem;color:#666;margin-top:4px}
+input,select,textarea{width:100%;padding:10px;border:2px solid #e0e0e0;border-radius:10px;font-size:.9rem;outline:none;margin:6px 0}
+input:focus,select:focus,textarea:focus{border-color:var(--p)}
+.empty{text-align:center;padding:30px;color:#999}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:12px 24px;border-radius:25px;z-index:9999;display:none;font-size:.9rem}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:300;padding:14px}
+.modal.on{display:flex}
+.modal-box{background:#fff;border-radius:18px;padding:20px;max-width:560px;width:100%;max-height:92vh;overflow-y:auto}
+.modal .close{float:left;background:none;border:none;font-size:1.4rem;cursor:pointer;color:#999}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #eee;z-index:90;box-shadow:0 -2px 10px rgba(0,0,0,.05)}
+.nav-btn{flex:1;padding:10px 4px;border:none;background:none;cursor:pointer;font-size:.7rem;color:#888;border-top:3px solid transparent}
+.nav-btn.on{color:var(--p);border-top-color:var(--p)}
+.nav-btn .ico{font-size:1.3rem;display:block;margin-bottom:2px}
+.tbl{width:100%;border-collapse:collapse;font-size:.85rem}
+.tbl th{background:#E3F2FD;padding:10px;text-align:right;color:#0D47A1;font-weight:bold;border-bottom:2px solid var(--p)}
+.tbl td{padding:10px;border-bottom:1px solid #eee}
+.list-item{padding:12px;background:#fff;border-radius:10px;box-shadow:var(--sh);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.li-info{flex:1;min-width:0}
+.li-name{font-weight:bold;font-size:.95rem}
+.li-meta{font-size:.75rem;color:#777;margin-top:3px}
+.q-item{background:#fff;border-right:5px solid var(--w);padding:12px;border-radius:10px;margin-bottom:8px;box-shadow:var(--sh);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.q-item.in{border-right-color:var(--p);background:#E3F2FD}
+.q-item.done{border-right-color:var(--s);background:#E8F5E9;opacity:.85}
+.q-info{flex:1;min-width:0}
+.q-name{font-weight:bold;font-size:1rem}
+.q-meta{font-size:.75rem;color:#666;margin-top:3px}
+.sch-wrap{overflow-x:auto;margin-top:8px}
+.sch{border-collapse:collapse;width:100%;min-width:500px;font-size:.82rem;background:#fff;border-radius:10px;overflow:hidden}
+.sch th,.sch td{border:1px solid #eee;padding:8px;text-align:center;min-width:80px;height:44px}
+.sch th{background:#E3F2FD;color:#0D47A1;font-size:.78rem}
+.sch td.has{background:#FFF3E0;cursor:pointer;font-weight:bold;color:#E65100}
+.sch td.has:hover{background:#FFE0B2}
+.sch td.empty-cell{cursor:pointer;color:#bbb}
+.sch td.empty-cell:hover{background:#f9f9f9;color:#666}
+.tab-row{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto}
+.tab-row .tab{padding:8px 14px;background:#eee;border:none;border-radius:10px;cursor:pointer;font-size:.8rem;font-weight:bold;white-space:nowrap;color:#555}
+.tab-row .tab.on{background:var(--p);color:#fff}
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.photo-item{aspect-ratio:1;background:#eee;border-radius:8px;overflow:hidden;cursor:pointer}
+.photo-item img{width:100%;height:100%;object-fit:cover}
+.note-item{background:#FFF9C4;padding:10px;border-radius:8px;margin-bottom:6px;border-right:4px solid var(--w)}
+.note-meta{font-size:.7rem;color:#888;margin-top:4px}
+.device-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.2);padding:3px 10px;border-radius:12px;font-size:.7rem;margin:2px}
+.device-badge.me{background:rgba(76,175,80,.3)}
+.devices-bar{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:6px}
+@media print{body{background:#fff;padding:0}.no-print,.bottom-nav,.header,.btn,.modal{display:none!important}.screen{display:block!important;padding:0;max-width:100%}.card{box-shadow:none;border:1px solid #ddd}}
+</style>
+</head>
+<body>
+
+<div class="header no-print">
+  <h1>🦷 السكرتيرة - <span id="clinic-name">عيادة الأسنان</span></h1>
+  <div class="sub">نظام إدارة العيادة</div>
+  <div style="margin-top:6px;font-size:.8rem;background:rgba(255,255,255,.2);display:inline-block;padding:4px 14px;border-radius:20px">
+    <span id="sync-dot" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#f44336;margin-left:6px"></span>
+    <span id="sync-text">جاري الاتصال...</span>
+  </div>
+  <div class="devices-bar" id="devices-bar" onclick="App.openDevicesModal()" title="انقر لعرض الأجهزة المتصلة" style="cursor:pointer"></div>
+  <div style="margin-top:4px;font-size:.7rem;color:rgba(255,255,255,.7);cursor:pointer" onclick="App.openDevicesModal()">📱 انقر لعرض الأجهزة المتصلة</div>
+</div>
+
+<div class="screen on" id="scr-home">
+  <div class="grid4" style="margin-bottom:12px">
+    <div class="stat"><div class="stat-v" id="s-today">0</div><div class="stat-l">مواعيد اليوم</div></div>
+    <div class="stat"><div class="stat-v" id="s-wait">0</div><div class="stat-l">في الانتظار</div></div>
+    <div class="stat"><div class="stat-v" id="s-in">0</div><div class="stat-l">عند الطبيب</div></div>
+    <div class="stat"><div class="stat-v" id="s-archive">0</div><div class="stat-l">إجمالي المرضى</div></div>
+  </div>
+  <div class="card">
+    <button class="btn btn-s btn-block" onclick="App.callNext()" style="font-size:1.15rem;padding:14px">⏭️ استدعاء التالي</button>
+  </div>
+  <div class="card">
+    <h3>⚡ إجراءات سريعة</h3>
+    <div class="grid2">
+      <button class="btn btn-p btn-block" onclick="App.openNewPatient()">➕ مريض جديد</button>
+      <button class="btn btn-s btn-block" onclick="App.openSearch()">🔍 بحث</button>
+      <button class="btn btn-p btn-block" onclick="App.nav('scr-sch')">📅 مواعيد اليوم</button>
+      <button class="btn btn-w btn-block" onclick="App.nav('scr-queue')">⏳ قائمة الانتظار</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>🔔 تنبيهات</h3>
+    <div id="alerts-list"></div>
+  </div>
+</div>
+
+<div class="screen" id="scr-sch">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3>📅 مواعيد اليوم</h3>
+      <div>
+        <input type="date" id="sch-date" style="width:auto;display:inline-block" onchange="App.renderSchedule()">
+        <button class="btn btn-sm btn-p" onclick="window.print()">🖨️</button>
+      </div>
+    </div>
+    <div class="sch-wrap">
+      <table class="sch" id="sch-table"></table>
+    </div>
+    <button class="btn btn-p btn-block" style="margin-top:10px" onclick="App.openNewPatient()">➕ حجز موعد جديد</button>
+  </div>
+</div>
+
+<div class="screen" id="scr-queue">
+  <div class="card">
+    <h3>⏳ قائمة الانتظار</h3>
+    <div style="background:#E3F2FD;padding:10px;border-radius:8px;margin-bottom:10px;font-size:.85rem">المرضى الذين دخلوا العيادة. اضغط 📤 لإرسالهم للطبيب.</div>
+    <div id="waiting-list"></div>
+  </div>
+  <div class="card">
+    <h3>🩺 عند الطبيب الآن</h3>
+    <div id="indoctor-list"></div>
+  </div>
+  <div class="card">
+    <h3>💰 بانتظار الدفع</h3>
+    <div id="topay-list"></div>
+  </div>
+</div>
+
+<div class="screen" id="scr-archive">
+  <div class="card">
+    <h3>📂 أرشيف المرضى <span id="archive-badge" style="background:var(--d);color:#fff;border-radius:50%;padding:2px 8px;font-size:.7rem;margin-right:6px">0</span></h3>
+    <input type="text" id="ar-search" placeholder="🔍 بحث بالاسم أو الهاتف..." oninput="App.renderArchive()">
+    <div style="display:flex;gap:6px;margin:8px 0">
+      <button class="btn btn-sm btn-s" onclick="App.exportCSV()" style="flex:1">📥 تصدير CSV</button>
+      <button class="btn btn-sm btn-p" onclick="window.print()" style="flex:1">🖨️ طباعة</button>
+    </div>
+    <div id="archive-list"></div>
+  </div>
+</div>
+
+<div class="screen" id="scr-settings">
+  <div class="card">
+    <h3>⚙️ إعدادات</h3>
+    <label>اسم العيادة</label>
+    <input id="set-name" placeholder="عيادة الأسنان">
+    <label>قالب رسالة واتساب</label>
+    <textarea id="set-msg" rows="3" placeholder="مرحباً {name}، تذكير بموعدك في {date} الساعة {time}"></textarea>
+    <button class="btn btn-p btn-block" onclick="App.saveSettings()">💾 حفظ</button>
+  </div>
+  <div class="card">
+    <h3>💾 النسخ الاحتياطي</h3>
+    <button class="btn btn-s btn-block" onclick="App.backup()">📥 تصدير JSON</button>
+    <input type="file" id="restore-f" accept=".json" style="display:none" onchange="App.restore(event)">
+    <button class="btn btn-blue btn-block" style="background:#2196F3;color:#fff;margin-top:8px" onclick="document.getElementById('restore-f').click()">📤 استيراد</button>
+    <button class="btn btn-d btn-block" style="margin-top:10px" onclick="if(confirm('⚠️ مسح الكل؟'))App.clearAll()">🗑️ مسح الكل</button>
+  </div>
+</div>
+
+<div class="bottom-nav no-print">
+  <button class="nav-btn on" data-scr="scr-home" onclick="App.nav('scr-home')"><span class="ico">🏠</span>الرئيسية</button>
+  <button class="nav-btn" data-scr="scr-sch" onclick="App.nav('scr-sch')"><span class="ico">📅</span>مواعيد</button>
+  <button class="nav-btn" data-scr="scr-queue" onclick="App.nav('scr-queue')"><span class="ico">⏳</span>الطابور</button>
+  <button class="nav-btn" data-scr="scr-archive" onclick="App.nav('scr-archive')"><span class="ico">📂</span>الأرشيف</button>
+  <button class="nav-btn" data-scr="scr-settings" onclick="App.nav('scr-settings')"><span class="ico">⚙️</span>إعدادات</button>
+</div>
+
+<div class="modal" id="m-newpatient">
+  <div class="modal-box">
+    <button class="close" onclick="App.closeModal('m-newpatient')">✕</button>
+    <h3>➕ مريض جديد / حجز موعد</h3>
+    <input id="np-name" placeholder="📛 الاسم الكامل">
+    <input id="np-phone" placeholder="📞 رقم الهاتف" type="tel">
+    <input id="np-age" placeholder="🎂 العمر" type="number">
+    <input id="np-date" type="date">
+    <input id="np-time" type="time">
+    <textarea id="np-note" placeholder="📝 ملاحظة (اختياري)" rows="2"></textarea>
+    <div style="display:flex;gap:6px">
+      <button class="btn btn-s" style="flex:1" onclick="App.saveNewPatient(true)">💾 حفظ + حجز</button>
+      <button class="btn btn-p" style="flex:1" onclick="App.saveNewPatient(false)">💾 حفظ فقط</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="m-search">
+  <div class="modal-box">
+    <button class="close" onclick="App.closeModal('m-search')">✕</button>
+    <h3>🔍 بحث</h3>
+    <input id="srch-input" placeholder="اسم أو هاتف..." oninput="App.doSearch()" autofocus>
+    <div id="srch-results" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<div class="modal" id="m-cell">
+  <div class="modal-box">
+    <button class="close" onclick="App.closeModal('m-cell')">✕</button>
+    <h3 id="cell-title">تفاصيل الموعد</h3>
+    <div id="cell-body"></div>
+  </div>
+</div>
+
+<div class="modal" id="m-sync">
+  <div class="modal-box">
+    <button class="close" onclick="App.closeModal('m-sync')">✕</button>
+    <h3>☁️ حالة الاتصال</h3>
+    <div style="background:#E3F2FD;padding:12px;border-radius:10px;margin-bottom:12px;font-size:.9rem;text-align:center">
+      <div id="sync-status-msg" style="font-weight:bold;color:#0D47A1">جاري التحقق...</div>
+      <div style="margin-top:8px;font-size:.8rem;color:#666">البيانات تتزامن تلقائياً مع السحابة</div>
+    </div>
+    <button class="btn btn-p btn-block" onclick="App.closeModal('m-sync')">حسناً</button>
+  </div>
+</div>
+
+<div class="modal" id="m-devices">
+  <div class="modal-box">
+    <button class="close" onclick="App.closeModal('m-devices')">✕</button>
+    <h3>📱 الأجهزة المتصلة</h3>
+    <div style="background:#E3F2FD;padding:12px;border-radius:10px;margin-bottom:12px;font-size:.9rem;text-align:center">
+      <div style="font-weight:bold;color:#0D47A1">🔵 هذا الجهاز: <span id="my-device-id"></span></div>
+      <div style="margin-top:6px;font-size:.8rem;color:#666">الدور الحالي: 🦷 سكرتيرة</div>
+    </div>
+    <div style="background:#f5f5f5;padding:12px;border-radius:10px;margin-bottom:12px">
+      <div style="font-weight:bold;margin-bottom:10px;font-size:.9rem">🌐 الأجهزة المتصلة الآن:</div>
+      <div id="devices-modal-list"></div>
+    </div>
+    <div style="background:#FFF3E0;padding:12px;border-radius:10px;margin-bottom:12px;font-size:.85rem">
+      <div style="font-weight:bold;margin-bottom:6px">⚡ تبديل الدور:</div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-p" style="flex:1;background:#5E35B1" onclick="App.switchRole('doctor')">👨‍⚕️ طبيب</button>
+        <button class="btn btn-p" style="flex:1;background:#2196F3" onclick="App.switchRole('secretary')">🦷 سكرتيرة</button>
+      </div>
+      <div style="margin-top:6px;font-size:.75rem;color:#888">⚠️ التبديل يعيد تحميل الصفحة بالواجهة المختارة</div>
+    </div>
+    <button class="btn btn-p btn-block" onclick="App.closeModal('m-devices')">إغلاق</button>
+  </div>
+</div>
+
+<div class="modal" id="m-pfile">
+  <div class="modal-box" style="max-width:640px">
+    <button class="close" onclick="App.closeModal('m-pfile')">✕</button>
+    <h3 id="pf-title">📂 ملف المريض</h3>
+    <div id="pf-info"></div>
+    <div class="tab-row">
+      <button class="tab on" onclick="App.setPfTab(this,'pf-overview')">📋 نظرة</button>
+      <button class="tab" onclick="App.setPfTab(this,'pf-photos')">📸 صور</button>
+      <button class="tab" onclick="App.setPfTab(this,'pf-notes')">📝 ملاحظات</button>
+      <button class="tab" onclick="App.setPfTab(this,'pf-history')">📅 الزيارات</button>
+    </div>
+    <div id="pf-overview" class="pf-content">
+      <div id="pf-overview-body"></div>
+    </div>
+    <div id="pf-photos" class="pf-content" style="display:none">
+      <div style="display:flex;gap:6px;margin-bottom:8px">
+        <input type="file" id="pf-photo-input" accept="image/*" style="display:none" onchange="App.addPhoto(event)" multiple>
+        <button class="btn btn-p" onclick="document.getElementById('pf-photo-input').click()">📁 رفع صور</button>
+      </div>
+      <div class="photo-grid" id="pf-photos-grid"></div>
+    </div>
+    <div id="pf-notes" class="pf-content" style="display:none">
+      <textarea id="pf-new-note" rows="2" placeholder="✍️ ملاحظة جديدة..."></textarea>
+      <button class="btn btn-p btn-block" onclick="App.addNote()">➕ إضافة</button>
+      <div id="pf-notes-list" style="margin-top:10px"></div>
+    </div>
+    <div id="pf-history" class="pf-content" style="display:none">
+      <div id="pf-history-list"></div>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:12px">
+      <button class="btn btn-p" style="flex:1" onclick="App.bookFromFile()">📅 حجز موعد</button>
+      <button class="btn btn-w" style="flex:1" onclick="App.entryFromFile()">🚪 دخول العيادة</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="m-pay">
+  <div class="modal-box">
+    <button class="close" onclick="App.closeModal('m-pay')">✕</button>
+    <h3>💰 تسجيل دفع</h3>
+    <div id="pay-info" style="margin-bottom:8px"></div>
+    <input id="pay-amount" type="number" placeholder="المبلغ (DZD)">
+    <select id="pay-method"><option value="cash">💵 نقدي</option><option value="card">💳 بطاقة</option><option value="debt">🔴 دين</option></select>
+    <textarea id="pay-note" placeholder="ملاحظة" rows="2"></textarea>
+    <button class="btn btn-s btn-block" onclick="App.savePayment()">💾 تأكيد الدفع</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const App = {
+  DB_KEY: 'dental_doc_v2',
+  DEVICE_KEY: 'dental_doc_device_v2',
+
+  data: {
+    patients: {}, appointments: {}, queue: [], payments: [], expenses: [], losses: [],
+    inventory: [], treatmentPlans: [], invoices: [], toothCharts: {},
+    settings: {name:'عيادة الأسنان', msgTemplate:'مرحباً {name}، تذكير بموعدك يوم {date} الساعة {time}'},
+    auth: {user:'admin',pwd:'admin'},
+    meta: {lastUpdatedAt:0, lastUpdatedBy:''}
+  },
+  curPatient: null,
+  payQid: null,
+  deviceId: '',
+  isRemoteUpdate: false,
+
+  uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)},
+  today(){return new Date().toISOString().slice(0,10)},
+  fmt(n){return (Math.round((n||0)*100)/100).toLocaleString('ar')+' DZD'},
+  toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(this._tt);this._tt=setTimeout(()=>el.style.display='none',2500)},
+
+  nav(scr){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+    document.getElementById(scr).classList.add('on');
+    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('on',b.dataset.scr===scr));
+    this.render();
+  },
+  openModal(id){document.getElementById(id).classList.add('on')},
+  closeModal(id){document.getElementById(id).classList.remove('on')},
+
+  getDeviceId(){
+    let id=localStorage.getItem(this.DEVICE_KEY);
+    if(!id){id='sec-'+this.uid();localStorage.setItem(this.DEVICE_KEY,id)}
+    return id;
+  },
+
+  mergeArrays(localArr, remoteArr, keyField='id'){
+    if(!Array.isArray(localArr)) localArr=[];
+    if(!Array.isArray(remoteArr)) return localArr;
+    const map=new Map(localArr.map(x=>[x[keyField],x]));
+    remoteArr.forEach(r=>{
+      const existing=map.get(r[keyField]);
+      if(!existing){map.set(r[keyField],r)}
+      else if((r.updatedAt||r.date||0)>(existing.updatedAt||existing.date||0)){map.set(r[keyField],r)}
+    });
+    return Array.from(map.values());
+  },
+
+  smartMerge(localData, remoteData){
+    if(!remoteData) return localData;
+    const merged={...localData};
+    ['patients','appointments','toothCharts'].forEach(k=>{
+      if(remoteData[k]){
+        merged[k]={...merged[k]};
+        for(const id in remoteData[k]){
+          if(!merged[k][id] || (remoteData[k][id].updatedAt||0)>(merged[k][id].updatedAt||0)){
+            merged[k][id]=remoteData[k][id];
+          }
+        }
+      }
+    });
+    ['queue','payments','expenses','losses','inventory','treatmentPlans','invoices'].forEach(k=>{
+      if(remoteData[k]){
+        merged[k]=this.mergeArrays(merged[k]||[], remoteData[k]);
+      }
+    });
+    if(remoteData.settings) merged.settings={...merged.settings, ...remoteData.settings};
+    if(remoteData.auth) merged.auth={...merged.auth, ...remoteData.auth};
+    if(remoteData.meta) merged.meta=remoteData.meta;
+    return merged;
+  },
+
+  load(){
+    try{
+      this.deviceId=this.getDeviceId();
+      const d=localStorage.getItem(this.DB_KEY);
+      if(d) Object.assign(this.data, JSON.parse(d));
+
+      if(window.firebaseDB && window.firebaseDBMods){
+        const { ref, onValue, onDisconnect } = window.firebaseDBMods;
+        const r = ref(window.firebaseDB, 'dental_doc_v2');
+        const devRef = ref(window.firebaseDB, 'connectedDevices/'+this.deviceId);
+        const allDevRef = ref(window.firebaseDB, 'connectedDevices');
+
+        // Register this device
+        set(devRef, {id:this.deviceId, role:'secretary', lastSeen:Date.now(), name:'سكرتيرة'});
+        onDisconnect(devRef).remove();
+
+        // Listen to other devices
+        onValue(allDevRef, (snap)=>{
+          const devs=snap.val()||{};
+          this.renderDevices(devs);
+        });
+
+        onValue(r, (snapshot) => {
+          if(snapshot.exists()){
+            const remote=snapshot.val();
+            console.log("📥 Data received from Firebase (Secretary)");
+            if(remote.meta && remote.meta.lastUpdatedBy===this.deviceId && remote.meta.lastUpdatedAt>(Date.now()-2000)){
+              console.log("⏭️ Ignoring self-update");
+              this.setSyncStatus(true, '✅ متصل (أنت)');
+              return;
+            }
+            this.isRemoteUpdate=true;
+            this.data=this.smartMerge(this.data, remote);
+            this.isRemoteUpdate=false;
+            localStorage.setItem(this.DB_KEY, JSON.stringify(this.data));
+            this.render();
+            this.setSyncStatus(true, '✅ متزامن مع السحابة');
+          } else {
+            console.log("📤 No data in Firebase, uploading local...");
+            const { set } = window.firebaseDBMods;
+            this.data.meta={lastUpdatedAt:Date.now(), lastUpdatedBy:this.deviceId};
+            set(r, this.data).then(() => {
+              console.log("✅ Local data uploaded to Firebase");
+              this.setSyncStatus(true, '✅ متصل بالسحابة');
+            }).catch(err => {
+              console.error("❌ Firebase upload error:", err);
+              this.setSyncStatus(false, '❌ خطأ في الرفع');
+            });
+          }
+        }, (error) => {
+          console.error("❌ Firebase read error:", error);
+          this.setSyncStatus(false, '❌ خطأ في القراءة');
+        });
+      } else {
+        console.warn("⚠️ Firebase not ready yet");
+        setTimeout(() => this.load(), 1000);
+      }
+    }catch(e){ console.error(e); }
+  },
+  save(){
+    try{
+      this.data.meta={lastUpdatedAt:Date.now(), lastUpdatedBy:this.deviceId};
+      localStorage.setItem(this.DB_KEY,JSON.stringify(this.data));
+      if(window.firebaseDB && window.firebaseDBMods){
+        const { ref, set } = window.firebaseDBMods;
+        set(ref(window.firebaseDB, 'dental_doc_v2'), this.data)
+          .then(() => console.log("📤 Saved to Firebase"))
+          .catch(err => console.error("❌ Save error:", err));
+      }
+    }catch(e){this.toast('⚠️ خطأ في الحفظ')}
+  },
+
+  renderDevices(devs){
+    const bar=document.getElementById('devices-bar');
+    const list=document.getElementById('sync-devices-list');
+    const entries=Object.values(devs);
+    if(bar) bar._devs = devs;
+    const html=entries.map(d=>`<span class="device-badge ${d.id===this.deviceId?'me':''}">${d.id===this.deviceId?'👤 أنت':'📱'} ${d.name||d.role||'جهاز'} <small>(${new Date(d.lastSeen).toLocaleTimeString('ar')})</small></span>`).join('');
+    if(bar) bar.innerHTML=html;
+    if(list) list.innerHTML=html||'<div class="empty">لا أجهزة متصلة</div>';
+    this.renderDevicesModal();
+  },
+
+  setSyncStatus(ok, msg){
+    const dot=document.getElementById('sync-dot'),txt=document.getElementById('sync-text');
+    if(!dot)return;
+    dot.style.background=ok?'#00e676':'#f44336';
+    txt.textContent=msg||(ok?'✅ متصل بالسحابة':'🔄 غير متصل');
+  },
+  openSync(){this.openModal('m-sync'); document.getElementById('sync-status-msg').textContent = document.getElementById('sync-text').textContent;},
+  openDevicesModal(){
+    this.openModal('m-devices');
+    document.getElementById('my-device-id').textContent = this.deviceId;
+    this.renderDevicesModal();
+  },
+  renderDevicesModal(){
+    const list = document.getElementById('devices-modal-list');
+    const bar = document.getElementById('devices-bar');
+    if(!list) return;
+    const devs = bar ? (bar._devs || {}) : {};
+    const entries = Object.values(devs);
+    if(entries.length === 0){
+      list.innerHTML = '<div class="empty">لا أجهزة متصلة حالياً</div>';
+      return;
+    }
+    list.innerHTML = entries.map(d=>{
+      const isMe = d.id === this.deviceId;
+      const roleIcon = d.role === 'doctor' ? '👨‍⚕️' : d.role === 'secretary' ? '🦷' : '📱';
+      const timeAgo = Math.round((Date.now() - d.lastSeen)/1000);
+      const timeText = timeAgo < 60 ? 'الآن' : timeAgo < 3600 ? `منذ ${Math.floor(timeAgo/60)} دقيقة` : `منذ ${Math.floor(timeAgo/3600)} ساعة`;
+      return `<div style="background:${isMe?'#E8F5E9':'#fff'};padding:10px;border-radius:8px;margin-bottom:6px;border-right:4px solid ${isMe?'#4CAF50':'#2196F3'};display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-weight:bold;font-size:.9rem">${roleIcon} ${d.name||d.role||'جهاز'} ${isMe?'<span style="color:#4CAF50;font-size:.75rem">(أنت)</span>':''}</div>
+          <div style="font-size:.75rem;color:#888;margin-top:2px">🆔 ${d.id.slice(0,12)}... • 🕐 ${timeText}</div>
+        </div>
+        <div style="width:10px;height:10px;border-radius:50%;background:${timeAgo < 60 ? '#00e676' : '#FF9800'}"></div>
+      </div>`;
+    }).join('');
+  },
+  switchRole(role){
+    if(role === 'doctor'){
+      if(confirm('⚠️ سيتم تحويلك إلى واجهة الطبيب. هل تريد المتابعة؟')){
+        window.location.href = 'index_doctor.html';
+      }
+    } else {
+      this.toast('✅ أنت بالفعل في وضع السكرتيرة');
+    }
+  },
+
+  openNewPatient(){
+    ['np-name','np-phone','np-age','np-note'].forEach(i=>document.getElementById(i).value='');
+    document.getElementById('np-date').value=this.today();
+    document.getElementById('np-time').value='09:00';
+    this.openModal('m-newpatient');
+  },
+  saveNewPatient(book){
+    const name=document.getElementById('np-name').value.trim();
+    if(!name){this.toast('⚠️ الاسم مطلوب');return}
+    const phone=document.getElementById('np-phone').value.trim();
+    const age=document.getElementById('np-age').value;
+    const date=document.getElementById('np-date').value;
+    const time=document.getElementById('np-time').value;
+    const note=document.getElementById('np-note').value.trim();
+
+    let pid=Object.values(this.data.patients).find(p=>phone&&p.phone===phone)?.id;
+    if(!pid){pid=this.uid();this.data.patients[pid]={id:pid,name,phone,age,createdAt:Date.now(),photos:[],notes:[],visits:[]}}
+    else{this.data.patients[pid].name=name;this.data.patients[pid].age=age;this.data.patients[pid].updatedAt=Date.now()}
+
+    if(book){
+      const apId=this.uid();
+      this.data.appointments[apId]={id:apId,patientId:pid,date,time,status:'scheduled',note,updatedAt:Date.now()};
+      this.toast('✅ تم الحفظ والحجز');
+    }else{this.toast('✅ تم الحفظ');}
+    this.save();this.closeModal('m-newpatient');this.render();
+  },
+
+  openSearch(){document.getElementById('srch-input').value='';document.getElementById('srch-results').innerHTML='';this.openModal('m-search');setTimeout(()=>document.getElementById('srch-input').focus(),100)},
+  doSearch(){
+    const q=document.getElementById('srch-input').value.trim().toLowerCase();
+    const box=document.getElementById('srch-results');
+    if(!q){box.innerHTML='';return}
+    const res=Object.values(this.data.patients).filter(p=>p.name.toLowerCase().includes(q)||(p.phone||'').includes(q)).slice(0,20);
+    box.innerHTML=res.length?res.map(p=>`<div class="list-item">
+      <div class="li-info"><div class="li-name">${p.name}</div><div class="li-meta">📞 ${p.phone||'—'} • ${p.age||'?'} سنة</div></div>
+      <div style="display:flex;gap:4px">
+        <button class="btn btn-sm btn-p" onclick="App.openPFile('${p.id}')">📂</button>
+        <button class="btn btn-sm btn-w" onclick="App.entryFromId('${p.id}');App.closeModal('m-search')">🚪</button>
+      </div></div>`).join(''):'<div class="empty">لا نتائج</div>'
+  },
+
+  renderSchedule(){
+    const date=document.getElementById('sch-date').value||this.today();
+    document.getElementById('sch-date').value=date;
+    const hours=[];for(let h=8;h<=18;h++){hours.push(`${String(h).padStart(2,'0')}:00`);hours.push(`${String(h).padStart(2,'0')}:30`)}
+    let html='<thead><tr><th>الوقت</th><th>الموعد</th></tr></thead><tbody>';
+    hours.forEach(h=>{
+      const ap=Object.values(this.data.appointments).find(a=>a.date===date&&a.time===h&&a.status!=='cancelled');
+      if(ap){const p=this.data.patients[ap.patientId];
+        html+=`<tr><th>${h}</th><td class="has" onclick="App.openCell('${ap.id}')"><div>${p?.name||'?'}</div><div style="font-size:.7rem">${ap.status==='attended'?'✅':''}</div></td></tr>`}
+      else{html+=`<tr><th>${h}</th><td class="empty-cell" onclick="App.quickBook('${date}','${h}')">+</td></tr>`}
+    });
+    html+='</tbody>';
+    document.getElementById('sch-table').innerHTML=html;
+  },
+  quickBook(date,time){this.openNewPatient();document.getElementById('np-date').value=date;document.getElementById('np-time').value=time;},
+  openCell(apId){
+    const ap=this.data.appointments[apId];const p=this.data.patients[ap.patientId];
+    document.getElementById('cell-title').textContent='📋 '+p?.name||'?';
+    document.getElementById('cell-body').innerHTML=`
+      <div style="background:#E3F2FD;padding:10px;border-radius:8px;margin-bottom:10px">📞 ${p?.phone||'—'}<br>🕐 ${ap.time}<br>${ap.note?'📝 '+ap.note:''}</div>
+      <button class="btn btn-p btn-block" onclick="App.closeModal('m-cell');App.openPFile('${p.id}')">📂 فتح الملف</button>
+      <button class="btn btn-s btn-block" onclick="App.setApStatus('${ap.id}','attended')">✅ سجل حضور</button>
+      <button class="btn btn-w btn-block" onclick="App.setApStatus('${ap.id}','delayed')">⏰ تأخير</button>
+      <button class="btn btn-purple btn-block" style="background:#9C27B0;color:#fff" onclick="App.entryFromId('${p.id}');App.closeModal('m-cell')">🚪 دخول العيادة</button>
+      <button class="btn btn-s btn-block" onclick="App.sendWhatsApp('${p.id}','${ap.id}')">📱 تذكير واتساب</button>
+      <button class="btn btn-d btn-block" onclick="if(confirm('إلغاء؟'))App.setApStatus('${ap.id}','cancelled')">❌ إلغاء</button>`;
+    this.openModal('m-cell');
+  },
+  setApStatus(id,st){this.data.appointments[id].status=st;this.data.appointments[id].updatedAt=Date.now();this.save();this.renderSchedule();this.closeModal('m-cell');this.toast('✅ تم التحديث');},
+  sendWhatsApp(pid,apId){
+    const p=this.data.patients[pid];const ap=this.data.appointments[apId];
+    let msg=this.data.settings.msgTemplate.replace('{name}',p.name).replace('{date}',ap.date).replace('{time}',ap.time);
+    const phone=(p.phone||'').replace(/[^0-9]/g,'');
+    if(!phone){this.toast('⚠️ لا يوجد هاتف');return}
+    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`,'_blank');
+  },
+
+  entryFromId(pid){
+    if(this.data.queue.find(q=>q.patientId===pid&&['waiting','sent','in_progress'].includes(q.status))){this.toast('⚠️ موجود مسبقاً');return}
+    this.data.queue.push({id:this.uid(),patientId:pid,enteredAt:Date.now(),status:'waiting',updatedAt:Date.now()});
+    this.save();this.render();this.toast('🚪 دخل العيادة');
+  },
+  sendToDoctor(qid){
+    const q=this.data.queue.find(x=>x.id===qid);if(!q)return;
+    q.status='sent';q.sentAt=Date.now();q.updatedAt=Date.now();
+    this.save();this.render();this.toast('📤 أُرسل للطبيب');
+  },
+  callNext(){
+    const next=this.data.queue.find(q=>q.status==='waiting');
+    if(!next){this.toast('⚠️ لا أحد ينتظر');return}
+    const cur=this.data.queue.find(q=>['sent','in_progress'].includes(q.status));
+    if(cur){cur.status='to_pay';cur.doneAt=Date.now();cur.updatedAt=Date.now()}
+    next.status='in_progress';next.startedAt=Date.now();next.updatedAt=Date.now();
+    this.save();this.render();
+    if(navigator.vibrate) navigator.vibrate([200,100,200]);
+    this.toast('⏭️ تم الاستدعاء');
+  },
+  savePayment(){
+    const amount=parseFloat(document.getElementById('pay-amount').value);
+    if(!amount||amount<=0){this.toast('⚠️ مبلغ غير صحيح');return}
+    const q=this.data.queue.find(x=>x.id===this.payQid);
+    this.data.payments.push({id:this.uid(),patientId:q.patientId,amount,method:document.getElementById('pay-method').value,note:document.getElementById('pay-note').value,date:Date.now(),updatedAt:Date.now()});
+    q.status='paid';q.updatedAt=Date.now();
+    this.save();this.closeModal('m-pay');this.render();this.toast('✅ تم الدفع');
+  },
+  openPay(qid){
+    this.payQid=qid;const q=this.data.queue.find(x=>x.id===qid);const p=this.data.patients[q.patientId];
+    document.getElementById('pay-info').innerHTML=`<div style="background:#E3F2FD;padding:10px;border-radius:8px">💰 المريض: <b>${p.name}</b></div>`;
+    document.getElementById('pay-amount').value='';document.getElementById('pay-note').value='';
+    this.openModal('m-pay');
+  },
+
+  renderArchive(){
+    const q=(document.getElementById('ar-search')?.value||'').trim().toLowerCase();
+    let list=Object.values(this.data.patients||{});
+    if(q) list=list.filter(p=>p.name.toLowerCase().includes(q)||(p.phone||'').includes(q));
+    list.sort((a,b)=>b.createdAt-a.createdAt);
+    const today=this.today();
+    const todayCnt=Object.values(this.data.patients).filter(p=>new Date(p.createdAt).toISOString().slice(0,10)===today).length;
+    document.getElementById('archive-badge').textContent=todayCnt;
+    document.getElementById('archive-list').innerHTML=list.length?list.map(p=>`<div class="list-item">
+      <div class="li-info"><div class="li-name">${p.name}</div><div class="li-meta">📞 ${p.phone||'—'} • ${p.age||'?'}س • ${(p.photos||[]).length} صورة</div></div>
+      <div style="display:flex;gap:4px">
+        <button class="btn btn-sm btn-p" onclick="App.openPFile('${p.id}')">📂</button>
+        <button class="btn btn-sm btn-w" onclick="App.entryFromId('${p.id}')">🚪</button>
+        <button class="btn btn-sm btn-d" onclick="App.delPatient('${p.id}')">🗑️</button>
+      </div></div>`).join(''):'<div class="empty">الأرشيف فارغ</div>';
+  },
+  delPatient(pid){if(!confirm('حذف نهائياً؟'))return;delete this.data.patients[pid];this.save();this.render();this.toast('🗑️ حُذف');},
+  exportCSV(){
+    const rows=[['الاسم','الهاتف','العمر','تاريخ التسجيل']];
+    Object.values(this.data.patients).forEach(p=>rows.push([p.name,p.phone||'',p.age||'',new Date(p.createdAt).toLocaleDateString('ar')]));
+    const csv='\uFEFF'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='archive-'+this.today()+'.csv';a.click();this.toast('📥 تم التصدير');
+  },
+
+  openPFile(pid){
+    this.curPatient=this.data.patients[pid];if(!this.curPatient)return;
+    this.curPatient.photos=this.curPatient.photos||[];
+    this.curPatient.notes=this.curPatient.notes||[];
+    document.getElementById('pf-title').textContent='📂 '+this.curPatient.name;
+    document.getElementById('pf-info').innerHTML=`<div style="background:#E3F2FD;padding:10px;border-radius:8px;margin-bottom:10px">📞 ${this.curPatient.phone||'—'} • 🎂 ${this.curPatient.age||'?'} سنة</div>`;
+    this.renderOverview();this.openModal('m-pfile');
+  },
+  setPfTab(btn,id){
+    document.querySelectorAll('.tab-row .tab').forEach(t=>t.classList.remove('on'));btn.classList.add('on');
+    document.querySelectorAll('.pf-content').forEach(t=>t.style.display='none');
+    document.getElementById(id).style.display='block';
+    if(id==='pf-photos') this.renderPhotos();
+    if(id==='pf-notes') this.renderNotes();
+    if(id==='pf-history') this.renderHistory();
+    if(id==='pf-overview') this.renderOverview();
+  },
+  renderOverview(){
+    const p=this.curPatient;if(!p)return;
+    const aps=Object.values(this.data.appointments).filter(a=>a.patientId===p.id);
+    const pays=this.data.payments.filter(x=>x.patientId===p.id);
+    document.getElementById('pf-overview-body').innerHTML=`<div class="grid2">
+      <div class="stat"><div class="stat-v">${aps.length}</div><div class="stat-l">مواعيد</div></div>
+      <div class="stat"><div class="stat-v">${pays.reduce((s,x)=>s+x.amount,0)}</div><div class="stat-l">إجمالي مدفوع DZD</div></div>
+    </div>`;
+  },
+  renderPhotos(){
+    const g=document.getElementById('pf-photos-grid');
+    g.innerHTML=this.curPatient.photos.length?this.curPatient.photos.map((p,i)=>`<div class="photo-item" onclick="window.open('${p.data}','_blank')"><img src="${p.data}"></div>`).join(''):'<div class="empty">لا صور بعد</div>';
+  },
+  addPhoto(e){
+    const files=e.target.files;
+    for(const f of files){
+      const r=new FileReader();
+      r.onload=()=>{
+        const img=new Image();img.onload=()=>{
+          const c=document.createElement('canvas');let w=img.width,h=img.height;
+          const max=1200;if(w>max){h=h*max/w;w=max}if(h>max){w=w*max/h;h=max}
+          c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+          this.curPatient.photos.push({id:this.uid(),data:c.toDataURL('image/jpeg',0.75),date:Date.now()});
+          this.curPatient.updatedAt=Date.now();this.save();this.renderPhotos();
+        };img.src=r.result;
+      };r.readAsDataURL(f);
+    }
+    this.toast('📸 أُضيفت');e.target.value='';
+  },
+  renderNotes(){
+    const ns=[...this.curPatient.notes].sort((a,b)=>b.date-a.date);
+    document.getElementById('pf-notes-list').innerHTML=ns.length?ns.map(n=>`<div class="note-item"><div>${n.text}</div><div class="note-meta">🕐 ${new Date(n.date).toLocaleString('ar')}</div></div>`).join(''):'<div class="empty">لا ملاحظات</div>';
+  },
+  addNote(){const t=document.getElementById('pf-new-note').value.trim();if(!t)return;this.curPatient.notes.push({id:this.uid(),text:t,date:Date.now()});document.getElementById('pf-new-note').value='';this.curPatient.updatedAt=Date.now();this.save();this.renderNotes();},
+  renderHistory(){
+    const aps=Object.values(this.data.appointments).filter(a=>a.patientId===this.curPatient.id).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+    document.getElementById('pf-history-list').innerHTML=aps.length?aps.map(a=>`<div class="list-item"><div class="li-info"><div class="li-name">${a.date} ${a.time}</div><div class="li-meta">${a.status}</div></div></div>`).join(''):'<div class="empty">لا زيارات</div>';
+  },
+  bookFromFile(){this.closeModal('m-pfile');this.openNewPatient();document.getElementById('np-name').value=this.curPatient.name;document.getElementById('np-phone').value=this.curPatient.phone||'';document.getElementById('np-age').value=this.curPatient.age||'';},
+  entryFromFile(){this.entryFromId(this.curPatient.id);this.closeModal('m-pfile');},
+
+  saveSettings(){
+    this.data.settings.name=document.getElementById('set-name').value||'عيادة الأسنان';
+    this.data.settings.msgTemplate=document.getElementById('set-msg').value;
+    document.getElementById('clinic-name').textContent=this.data.settings.name;
+    this.save();this.toast('✅ تم الحفظ');
+  },
+  backup(){
+    const blob=new Blob([JSON.stringify(this.data)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='secretary-backup-'+this.today()+'.json';a.click();this.toast('✅ تم التصدير');
+  },
+  restore(e){
+    const f=e.target.files[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=()=>{try{const d=JSON.parse(r.result);if(confirm('استبدال البيانات؟')){this.data=d;this.save();this.render();this.toast('✅ تم الاستيراد');}}catch{this.toast('❌ ملف غير صالح')}};
+    r.readAsText(f);e.target.value='';
+  },
+  clearAll(){localStorage.removeItem(this.DB_KEY);if(window.firebaseDB&&window.firebaseDBMods){const{ref,set}=window.firebaseDBMods;set(ref(window.firebaseDB,'dental_doc_v2'),null);set(ref(window.firebaseDB,'connectedDevices'),null);}location.reload();},
+
+  renderHome(){
+    const today=this.today();
+    document.getElementById('s-today').textContent=Object.values(this.data.appointments).filter(a=>a.date===today&&a.status!=='cancelled').length;
+    document.getElementById('s-wait').textContent=this.data.queue.filter(q=>q.status==='waiting').length;
+    document.getElementById('s-in').textContent=this.data.queue.filter(q=>['sent','in_progress'].includes(q.status)).length;
+    document.getElementById('s-archive').textContent=Object.keys(this.data.patients).length;
+
+    const a=[];
+    const todayAps=Object.values(this.data.appointments).filter(x=>x.date===today&&x.status==='scheduled');
+    if(todayAps.length) a.push(`<div style="background:#E3F2FD;padding:10px;border-radius:8px;border-right:4px solid var(--p);margin-bottom:6px">📅 لديك ${todayAps.length} موعد اليوم</div>`);
+    const wait=this.data.queue.filter(q=>q.status==='waiting').length;
+    if(wait) a.push(`<div style="background:#FFF3E0;padding:10px;border-radius:8px;border-right:4px solid var(--w);margin-bottom:6px">⏳ ${wait} مريض ينتظر</div>`);
+    const tp=this.data.queue.filter(q=>q.status==='to_pay').length;
+    if(tp) a.push(`<div style="background:#FFEBEE;padding:10px;border-radius:8px;border-right:4px solid var(--d);margin-bottom:6px">💰 ${tp} مريض بانتظار الدفع</div>`);
+    document.getElementById('alerts-list').innerHTML=a.length?a.join(''):'<div class="empty">لا تنبيهات</div>';
+  },
+  renderQueue(){
+    const today=this.today();
+    const isToday=q=>new Date(q.enteredAt).toISOString().slice(0,10)===today;
+    const wait=this.data.queue.filter(q=>q.status==='waiting'&&isToday(q));
+    const inDoc=this.data.queue.filter(q=>['sent','in_progress'].includes(q.status)&&isToday(q));
+    const toPay=this.data.queue.filter(q=>q.status==='to_pay'&&isToday(q));
+
+    const item=q=>{const p=this.data.patients[q.patientId]||{};
+      let btns='';
+      if(q.status==='waiting') btns=`<button class="btn btn-sm btn-p" onclick="App.sendToDoctor('${q.id}')">📤 إرسال</button>`;
+      else if(['sent','in_progress'].includes(q.status)) btns=`<button class="btn btn-sm btn-s" onclick="App.callNext()">✅ إنهاء</button>`;
+      else if(q.status==='to_pay') btns=`<button class="btn btn-sm btn-s" onclick="App.openPay('${q.id}')">💰 دفع</button>`;
+      return `<div class="q-item ${q.status==='waiting'?'':q.status==='to_pay'?'done':'in'}">
+        <div class="q-info"><div class="q-name">${p.name||'?'}</div><div class="q-meta">📞 ${p.phone||'—'}</div></div>
+        <div style="display:flex;gap:4px">${btns}<button class="btn btn-sm" onclick="App.openPFile('${p.id}')">📂</button></div>
+      </div>`};
+
+    document.getElementById('waiting-list').innerHTML=wait.length?wait.map(item).join(''):'<div class="empty">لا أحد ينتظر</div>';
+    document.getElementById('indoctor-list').innerHTML=inDoc.length?inDoc.map(item).join(''):'<div class="empty">لا أحد عند الطبيب</div>';
+    document.getElementById('topay-list').innerHTML=toPay.length?toPay.map(item).join(''):'<div class="empty">لا توجد دفعات معلقة</div>';
+  },
+
+  render(){
+    try{this.renderHome()}catch(e){}
+    try{this.renderSchedule()}catch(e){}
+    try{this.renderQueue()}catch(e){}
+    try{this.renderArchive()}catch(e){}
+  },
+
+  init(){
+    this.load();
+    document.getElementById('sch-date').value=this.today();
+    document.getElementById('set-name').value=this.data.settings.name;
+    document.getElementById('set-msg').value=this.data.settings.msgTemplate;
+    document.getElementById('clinic-name').textContent=this.data.settings.name;
+    this.render();
+    setInterval(()=>this.render(),15000);
+    // Refresh device heartbeat every 30 seconds
+    setInterval(()=>{
+      if(window.firebaseDB && window.firebaseDBMods){
+        const { ref, set } = window.firebaseDBMods;
+        set(ref(window.firebaseDB, 'connectedDevices/'+this.deviceId), {id:this.deviceId, role:'secretary', lastSeen:Date.now(), name:'سكرتيرة'});
+      }
+    }, 30000);
+  }
+};
+
+App.init();
+</script>
+</body>
+</html>
